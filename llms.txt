@@ -1,0 +1,52 @@
+# @wthek/next-error-handler
+
+> Production-safe Next.js App Router & Server Actions error handler for `http-error-kit`.
+
+## Overview
+`@wthek/next-error-handler` wraps Next.js App Router Route Handlers (`app/api/**/route.ts`) and Server Actions so `KitHttpError` and `KitGeneralError` instances map cleanly to Web Standard `Response` objects (Node.js and Edge runtimes) or serialized Server Action result objects.
+
+## Installation
+```bash
+npm install @wthek/next-error-handler
+```
+
+## Quick Start (App Router)
+```typescript
+import { BadRequestError } from "http-error-kit";
+import { KitNextRouteHandler } from "@wthek/next-error-handler";
+
+export const GET = KitNextRouteHandler(
+  async (req: Request) => {
+    const { searchParams } = new URL(req.url);
+    if (!searchParams.get("id")) {
+      throw new BadRequestError("Query parameter 'id' is required");
+    }
+    return Response.json({ ok: true });
+  },
+  { log: true, handleUnknownErrors: true },
+);
+```
+
+## Quick Start (Server Actions)
+```typescript
+"use server";
+import { UnauthorizedError } from "http-error-kit";
+import { KitNextServerAction } from "@wthek/next-error-handler";
+
+export const createPost = KitNextServerAction(async (userId?: string) => {
+  if (!userId) {
+    throw new UnauthorizedError("Authentication required");
+  }
+  return { created: true };
+});
+```
+
+## API Reference
+- `KitNextRouteHandler(handler, options?)`
+- `KitNextErrorResponse(error, options?, req?)`
+- `KitNextServerAction(action, options?)`
+
+## Safety Rules for AI Agents
+1. Wrap Route Handlers with `KitNextRouteHandler` instead of manual `try/catch` boilerplate.
+2. Wrap Server Actions with `KitNextServerAction` so Next.js does not strip `KitHttpError` status codes and details in production builds.
+3. Throw `http-error-kit` classes directly (`throw new NotFoundError(...)`).
