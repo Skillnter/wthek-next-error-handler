@@ -13,6 +13,8 @@ _Built for applications powered by [http-error-kit][http-error-kit], this utilit
 [![Dependencies](https://img.shields.io/badge/dependencies-2-brightgreen.svg)](https://www.npmjs.com/package/@wthek/next-error-handler)
 [![GitHub license](https://img.shields.io/github/license/Skillnter/wthek-next-error-handler?color=brightgreen)](LICENSE)<!-- Package, Size & License --><!-- CI, Quality & Security -->
 ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/Skillnter/wthek-next-error-handler/main.yml)
+[![Codacy Badge](https://app.codacy.com/project/badge/Coverage/537d90a4e5ff482496dd808a1745ec46)](https://app.codacy.com/gh/Skillnter/wthek-next-error-handler/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/537d90a4e5ff482496dd808a1745ec46)](https://app.codacy.com/gh/Skillnter/wthek-next-error-handler/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Socket Badge](https://socket.dev/api/badge/npm/package/@wthek/next-error-handler/)](https://socket.dev/npm/package/@wthek/next-error-handler/overview/)
 [![Known Vulnerabilities](https://snyk.io/test/npm/@wthek/next-error-handler/badge.svg)](https://snyk.io/test/npm/@wthek/next-error-handler)
 [![GitHub Issues](https://img.shields.io/github/issues/Skillnter/wthek-next-error-handler)](https://github.com/Skillnter/wthek-next-error-handler/issues)<!-- CI, Quality & Security -->
