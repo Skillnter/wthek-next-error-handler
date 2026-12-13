@@ -1,29 +1,26 @@
-import { isKitHttpError, isKitGeneralError } from "http-error-kit";
-import {
-  INTERNAL_SERVER_ERROR,
-  getStatusDescription,
-} from "http-response-status-code";
+import { serializeKitError } from "http-error-kit";
 import type { IKitNextErrorOptions, TKitNextActionResult } from "../interfaces";
-import { logNextError } from "../utils";
+import { isNextControlFlowError, logNextError } from "../utils";
 
 /**
- * Wraps a Next.js Server Action so `KitHttpError` / `KitGeneralError` payloads
- * are serialized cleanly across the Server Action boundary instead of being masked by Next.js.
+ * Wraps a server action, so kit errors cross the server-to-client boundary as
+ * `{ ok: false, statusCode, error }` instead of being masked by Next. A
+ * successful call returns `{ ok: true, data }`.
  *
- * @param {Function} action The async Server Action function.
- * @param {IKitNextErrorOptions} [options] Optional handler configuration.
- * @returns {Function} Wrapped Server Action returning `{ ok: true, data }` or `{ ok: false, statusCode, error }`.
+ * Next's own `redirect()`, `notFound()` and rendering signals are rethrown
+ * unchanged. Unknown errors become a 500 that reveals nothing (the default
+ * here), or are rethrown with `handleUnknownErrors: false`.
+ *
+ * @param {Function} action - The server action.
+ * @param {IKitNextErrorOptions} [options] - Optional configuration.
+ * @returns {Function} The wrapped server action.
  *
  * @example
  * ```typescript
  * "use server";
- * import { UnauthorizedError } from "http-error-kit";
- * import { KitNextServerAction } from "@wthek/next-error-handler";
  *
  * export const updateProfile = KitNextServerAction(async (userId: string) => {
- *   if (!userId) {
- *     throw new UnauthorizedError("Authentication required");
- *   }
+ *   if (!userId) throw new UnauthorizedError("Authentication required");
  *   return { updated: true };
  * });
  * ```
@@ -37,33 +34,19 @@ export function KitNextServerAction<TArgs extends unknown[], TResult>(
 
   return async (...args: TArgs): Promise<TKitNextActionResult<TResult>> => {
     try {
-      const data = await action(...args);
-      return { ok: true, data };
+      return { ok: true, data: await action(...args) };
     } catch (error) {
+      if (isNextControlFlowError(error)) throw error;
       logNextError(error, log);
-
-      if (isKitHttpError(error) || isKitGeneralError(error)) {
-        const statusCode =
-          (error.getInputs()?.statusCode as number | undefined) ??
-          INTERNAL_SERVER_ERROR;
-        const serialized =
-          typeof error.toJSON === "function"
-            ? (error.toJSON() as Record<string, unknown>)
-            : { message: error.message, statusCode };
-        return { ok: false, statusCode, error: serialized };
-      }
-
-      if (!handleUnknownErrors && error instanceof Error) {
-        throw error;
-      }
-
-      const message = getStatusDescription(INTERNAL_SERVER_ERROR);
+      const out = serializeKitError(error, {
+        handleUnknownErrors: handleUnknownErrors || !(error instanceof Error),
+      });
+      if (!out) throw error;
       return {
         ok: false,
-        statusCode: INTERNAL_SERVER_ERROR,
-        error: { message, statusCode: INTERNAL_SERVER_ERROR },
+        statusCode: out.status,
+        error: out.body as Record<string, unknown>,
       };
     }
   };
 }
-

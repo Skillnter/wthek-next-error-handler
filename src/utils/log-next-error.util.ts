@@ -1,22 +1,22 @@
 import type { IKitNextErrorOptions } from "../interfaces";
 
 /**
- * Logs an error using either `console.error` or a user-provided logger callback.
+ * Logs an error as the `log` option asks: with `console.error` for `true`, with
+ * the given function for a function, and not at all otherwise.
  *
- * @param {unknown} error Caught error value.
- * @param {IKitNextErrorOptions["log"]} log Logger configuration.
- * @param {Request} [req] Optional incoming Web Standard `Request`.
+ * @param {unknown} error - The caught error.
+ * @param {IKitNextErrorOptions["log"]} log - The `log` option.
+ * @param {Request} [req] - The incoming request, in route handlers.
+ * @returns {void} Does not return a value.
  */
 export function logNextError(
   error: unknown,
   log: IKitNextErrorOptions["log"],
   req?: Request,
 ): void {
-  if (!log) return;
   if (typeof log === "function") {
     log(error, req);
-  } else {
+  } else if (log) {
     console.error(error);
   }
 }
-
