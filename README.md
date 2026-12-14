@@ -69,6 +69,8 @@ npm install @wthek/next-error-handler http-error-kit
 ```
 
 > **Peer dependencies:** `next` 13 or later, and `http-error-kit` 2.x installed next to this package, as above. Your app and this package then share one copy of the kit, including its formatter configuration.
+>
+> **Next.js versions:** route handlers (`KitNextRouteHandler`, `KitNextNotFoundHandler`) need Next 13.2 or later, and server actions (`KitNextServerAction`) need Next 13.4 or later; on 13.4 and 13.5 they are behind `experimental.serverActions`. Tested with production builds of Next 13.2, 13.4, 13.5, 14.2, 15 and 16.
 
 ## Usage
 
