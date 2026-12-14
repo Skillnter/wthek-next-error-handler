@@ -68,7 +68,7 @@ _Built for applications powered by [http-error-kit][http-error-kit], this packag
 npm install @wthek/next-error-handler http-error-kit
 ```
 
-> **Peer dependencies:** `next` 13 or later, and `http-error-kit` 2.x installed next to this package, as above. Your app and this package then share one copy of the kit, including its formatter configuration.
+> **Peer dependencies:** `next` 13.2 to 16, and `http-error-kit` 2.x installed next to this package, as above. Your app and this package then share one copy of the kit, including its formatter configuration.
 >
 > **Next.js versions:** route handlers (`KitNextRouteHandler`, `KitNextNotFoundHandler`) need Next 13.2 or later, and server actions (`KitNextServerAction`) need Next 13.4 or later; on 13.4 and 13.5 they are behind `experimental.serverActions`. Tested with production builds of Next 13.2, 13.4, 13.5, 14.2, 15 and 16.
 
@@ -207,6 +207,7 @@ KitHttpErrorConfig.configureFormatter(
 
 ## Migrating from 1.x
 
+- **Next.js 13.2 to 16:** the peer range is now `^13.2.0 || ^14.0.0 || ^15.0.0 || ^16.0.0` (1.x: `>=13.0.0`). Next 13.0 and 13.1 have no route handlers or server actions, and later majors are added once they are tested.
 - **`redirect()` and `notFound()`:** handed back to Next. 1.x turned them into `{ ok: false, statusCode: 500 }` in server actions, and into a 500 in route handlers with `handleUnknownErrors`.
 - **Headers:** headers set with `setHeader()` on errors such as `UnauthorizedError` are now sent (1.x dropped them unless Problem Details was on).
 - **Unknown errors with `handleUnknownErrors`:** an error with a 4xx `status` keeps its status, and its message when marked `expose`. 1.x turned every one into a 500.
