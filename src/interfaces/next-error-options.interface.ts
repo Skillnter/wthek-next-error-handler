@@ -1,5 +1,6 @@
 /**
- * Configuration options for Next.js Route Handlers and Server Actions.
+ * Configuration options for `KitNextRouteHandler`, `KitNextErrorResponse` and
+ * `KitNextServerAction`.
  *
  * @example
  * ```typescript
@@ -13,9 +14,10 @@
  */
 export interface IKitNextErrorOptions {
   /**
-   * Optional logger callback or boolean flag.
-   * When `true`, logs via `console.error`.
-   * When a function, receives the error and optional `Request`.
+   * Logs every error that is answered or rethrown: with `console.error` for
+   * `true`, or with your function, which also gets the `Request` in route
+   * handlers. Next's own `redirect()`, `notFound()` and rendering signals are
+   * not errors and are never logged.
    *
    * @default false
    */
@@ -23,16 +25,23 @@ export interface IKitNextErrorOptions {
   log?: boolean | ((error: unknown, req?: Request) => void);
 
   /**
-   * If `true`, catches non-Kit errors and returns a structured 500 response
-   * instead of rethrowing or exposing raw error messages.
+   * Also answers `Error`s that aren't kit errors, in the kit format. An error
+   * with a 4xx `status` or `statusCode` keeps it, and its message when it has
+   * `expose: true`. Everything else becomes a 500 that never shows the error's
+   * message.
    *
-   * @default false
+   * When `false`, those errors are rethrown to Next. Thrown values that aren't
+   * `Error`s always get the 500.
+   *
+   * @default false for route handlers, true for server actions
    */
   handleUnknownErrors?: boolean;
 }
 
 /**
- * Discriminated result union returned by `KitNextServerAction`.
+ * Result of a server action wrapped with `KitNextServerAction`: the action's
+ * return value, or the error's status code and JSON body (Problem Details
+ * when it's on).
  *
  * @example
  * ```typescript
@@ -44,4 +53,3 @@ export interface IKitNextErrorOptions {
 export type TKitNextActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; statusCode: number; error: Record<string, unknown> };
-
